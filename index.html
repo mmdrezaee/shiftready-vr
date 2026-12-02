@@ -3,42 +3,213 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ShiftReady VR</title>
+<title>ShiftReady: site orientation workers actually practise</title>
+<meta name="description" content="ShiftReady turns a construction site's own orientation rules into a short interactive shift. Workers spot every rule in action before they are cleared for site entry.">
 <style>
-  :root { --bg: #f4f6f9; --card: #ffffff; --ink: #1b2430; --muted: #5b6b7d; --accent: #1f4e79; --go: #1f9d55; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font-family: Arial, Helvetica, sans-serif; line-height: 1.5; }
-  main { max-width: 760px; margin: 0 auto; padding: 40px 16px 56px; }
-  h1 { font-size: 34px; margin: 0 0 4px; color: var(--accent); }
-  .sub { color: var(--muted); margin: 0 0 24px; font-size: 17px; }
-  .card { background: var(--card); border-radius: 14px; padding: 20px 22px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 16px; }
-  .go { display: inline-block; background: var(--go); color: #fff; text-decoration: none; font-weight: bold; padding: 13px 22px; border-radius: 10px; font-size: 18px; }
-  ul { padding-left: 20px; margin: 8px 0; }
-  li { margin: 4px 0; }
-  .muted { color: var(--muted); font-size: 14px; }
+  :root {
+    --navy: #13263d; --navy-2: #1b3554; --ink: #1b2430; --muted: #5b6b7d; --line: #e3e8ef;
+    --bg: #f6f8fb; --card: #ffffff; --yellow: #ffd200; --green: #1f9d55; --blue: #2f6fd6;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: Arial, Helvetica, sans-serif; line-height: 1.55; }
+  a { color: inherit; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+  img { max-width: 100%; height: auto; display: block; border-radius: 12px; }
+
+  header { position: sticky; top: 0; z-index: 10; background: rgba(19,38,61,0.96); color: #fff; }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; gap: 16px; }
+  .logo { font-weight: bold; font-size: 20px; text-decoration: none; letter-spacing: 0.2px; }
+  .logo span { color: var(--yellow); }
+  nav { display: flex; gap: 20px; align-items: center; font-size: 15px; }
+  nav a { text-decoration: none; opacity: 0.9; }
+  nav a:hover { opacity: 1; text-decoration: underline; }
+  @media (max-width: 720px) { nav a.hide-sm { display: none; } }
+
+  .btn { display: inline-block; text-decoration: none; font-weight: bold; border-radius: 10px; padding: 13px 20px; font-size: 16px; }
+  .btn.primary { background: var(--yellow); color: var(--navy); }
+  .btn.ghost { border: 2px solid rgba(255,255,255,0.7); color: #fff; }
+  .btn.dark { background: var(--navy); color: #fff; }
+  .btn.small { padding: 8px 14px; font-size: 14px; }
+  .btn:hover { filter: brightness(1.06); }
+
+  .hero { background: linear-gradient(180deg, var(--navy) 0%, var(--navy-2) 100%); color: #fff; padding: 64px 0 72px; }
+  .hero .wrap { display: grid; grid-template-columns: 1fr 1.15fr; gap: 40px; align-items: center; }
+  .hero h1 { font-size: 44px; line-height: 1.12; margin: 0 0 16px; }
+  .hero h1 em { font-style: normal; color: var(--yellow); }
+  .hero p.lead { font-size: 19px; color: #d6e1ee; margin: 0 0 28px; }
+  .hero .ctas { display: flex; gap: 12px; flex-wrap: wrap; }
+  .hero .note { font-size: 13px; color: #a9bbd0; margin-top: 14px; }
+  .hero img { box-shadow: 0 10px 40px rgba(0,0,0,0.35); }
+  @media (max-width: 900px) { .hero .wrap { grid-template-columns: 1fr; } .hero h1 { font-size: 34px; } }
+
+  section { padding: 64px 0; }
+  section.alt { background: var(--card); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .kicker { color: var(--blue); font-weight: bold; font-size: 13px; letter-spacing: 1px; text-transform: uppercase; margin: 0 0 8px; }
+  h2 { font-size: 32px; line-height: 1.2; margin: 0 0 14px; }
+  .sub { color: var(--muted); font-size: 17px; max-width: 760px; margin: 0 0 32px; }
+
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  @media (max-width: 860px) { .grid3, .grid2 { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
+  .alt .card { background: var(--bg); }
+  .card h3 { margin: 0 0 8px; font-size: 18px; }
+  .card p { margin: 0; color: var(--muted); }
+
+  .step { display: grid; grid-template-columns: 1fr 1.25fr; gap: 32px; align-items: center; margin-bottom: 44px; }
+  .step:nth-child(even) .txt { order: 2; }
+  .step .num { display: inline-flex; width: 34px; height: 34px; border-radius: 50%; background: var(--yellow); color: var(--navy); font-weight: bold; align-items: center; justify-content: center; margin-bottom: 10px; }
+  .step h3 { font-size: 22px; margin: 0 0 8px; }
+  .step p { color: var(--muted); margin: 0; font-size: 16px; }
+  .step img { border: 1px solid var(--line); }
+  @media (max-width: 860px) { .step { grid-template-columns: 1fr; } .step:nth-child(even) .txt { order: 0; } }
+
+  .stat { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
+  .stat .big { font-size: 56px; font-weight: bold; color: var(--green); line-height: 1; }
+  .stat .big small { font-size: 26px; color: var(--muted); }
+  blockquote { margin: 0; padding: 16px 18px; border-left: 4px solid var(--yellow); background: var(--card); border-radius: 0 10px 10px 0; color: var(--ink); }
+  .fine { font-size: 13px; color: var(--muted); margin-top: 14px; }
+
+  .pilot { background: var(--navy); color: #fff; text-align: center; }
+  .pilot h2 { color: #fff; }
+  .pilot .sub { color: #c7d4e3; margin-left: auto; margin-right: auto; }
+
+  ul.ticks { list-style: none; padding: 0; margin: 0; }
+  ul.ticks li { padding: 6px 0 6px 28px; position: relative; color: var(--ink); }
+  ul.ticks li::before { content: "\2713"; position: absolute; left: 0; color: var(--green); font-weight: bold; }
+
+  footer { background: #0e1d2f; color: #a9bbd0; font-size: 14px; padding: 28px 0; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 </style>
 </head>
 <body>
-<main>
-  <h1>ShiftReady VR</h1>
-  <p class="sub">Site-specific clearance training: a site's own orientation rules become a short live shift. Runs on a laptop, or in a headset browser.</p>
 
-  <div class="card">
-    <a class="go" href="trainer/">Open the site trainer</a>
-    <p class="muted" style="margin-bottom:0">Laptop: drag to look and click what breaks a rule. Quest 3 (optional): open this page in the Meta Quest Browser and select <b>Enter VR</b>. Nothing to install.</p>
+<header>
+  <div class="wrap">
+    <a class="logo" href="#">Shift<span>Ready</span></a>
+    <nav>
+      <a class="hide-sm" href="#how">How it works</a>
+      <a class="hide-sm" href="#feedback">Early feedback</a>
+      <a class="hide-sm" href="#pricing">Pricing</a>
+      <a class="btn primary small" href="trainer/">Try the demo</a>
+    </nav>
   </div>
+</header>
 
-  <div class="card">
-    <b>How it works</b>
-    <ul>
-      <li><b>The usual way:</b> the trainee sees the site's orientation page, the dense document workers normally read before every new site, with a reading timer.</li>
-      <li><b>Turn it into training:</b> each rule on the page lights up and flies to the spot on site where it applies: a crane lift, an open edge, a trench, a reversing truck, an excavator swing, a boom near power lines and a fenced protected area.</li>
-      <li><b>A live shift:</b> each rule becomes a live situation. Spot it before time runs out. Some things look risky but follow the rules, and wrong picks count as false alarms.</li>
-      <li><b>Get cleared:</b> spot a breach of every rule to be cleared for site entry. Missed rules come first next shift, and time windows tighten as skill grows.</li>
-      <li>Riley, a virtual site coach, explains each rule and answers questions about the page. Every shift can be exported as a CSV.</li>
-    </ul>
+<div class="hero">
+  <div class="wrap">
+    <div>
+      <h1>Site orientation that workers <em>actually practise</em></h1>
+      <p class="lead">ShiftReady turns your site's own orientation rules into a short interactive shift on a model of your site. Workers spot every rule in action before they are cleared for site entry.</p>
+      <div class="ctas">
+        <a class="btn primary" href="trainer/">Try the 10-minute demo</a>
+        <a class="btn ghost" href="mailto:rezaeia2@ualberta.ca?subject=ShiftReady%20pilot%20request">Request a pilot</a>
+      </div>
+      <p class="note">Runs in a web browser on a laptop or phone. Nothing to install. Headset optional.</p>
+    </div>
+    <img src="img/step2-rules.jpg" alt="Each rule on the orientation page lights up and becomes a labelled live situation on the construction site" width="1440" height="810">
   </div>
+</div>
 
-  <p class="muted">The orientation document SP-CON-012 and the site are fictional and written for demonstration only. Prototype by Mohammad Rezaeiashtiani.</p>
-</main>
+<section>
+  <div class="wrap">
+    <p class="kicker">The problem</p>
+    <h2>Every new site, the same routine</h2>
+    <p class="sub">Crews rotate between sites, and each site has its own rules. Before entry, workers read the documents or watch the videos and pass a short quiz. The rules are all there. None of them are practised.</p>
+    <div class="grid3">
+      <div class="card"><h3>Repeated at every site</h3><p>Site-specific orientations are repeated whenever a worker joins a new site, often several times a year.</p></div>
+      <div class="card"><h3>Read, not practised</h3><p>Documents, videos and quizzes check that rules were read, not that a worker will notice a breach on a busy site.</p></div>
+      <div class="card"><h3>More than safety</h3><p>Site rules also cover environmental protection, wildlife, access routes and site-specific personal requirements.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="how">
+  <div class="wrap">
+    <p class="kicker">How it works</p>
+    <h2>From your orientation page to a cleared worker</h2>
+    <p class="sub">Your site's safety lead approves every rule before workers see it.</p>
+
+    <div class="step">
+      <div class="txt"><span class="num">1</span><h3>Start from your site's own rules</h3><p>Workers first see the orientation page they would normally read, with the rules for your site: safety, environmental, access and personal requirements.</p></div>
+      <img src="img/step1-page.jpg" alt="The site orientation page shown at the start, with a reading timer" loading="lazy" width="1440" height="810">
+    </div>
+    <div class="step">
+      <div class="txt"><span class="num">2</span><h3>Every rule becomes a live situation</h3><p>Each rule appears where it applies on a model of your site: a suspended load, an open edge, a trench, a reversing truck, a vehicle entering protected ground. Workers spot the breach before time runs out, with safe look-alikes as distractors.</p></div>
+      <img src="img/step2-live.jpg" alt="A live situation on the site: a pickup drives into the fenced protected area" loading="lazy" width="1440" height="810">
+    </div>
+    <div class="step">
+      <div class="txt"><span class="num">3</span><h3>Cleared for site entry</h3><p>Workers who spot a breach of every rule are cleared for site entry. Missed rules come back first next time, and each result can be exported to your training records.</p></div>
+      <img src="img/step3-cleared.jpg" alt="The debrief shows Cleared for site entry and a learner profile for each rule" loading="lazy" width="1440" height="810">
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="kicker">What's included</p>
+    <h2>Built for how sites really run</h2>
+    <div class="grid3">
+      <div class="card"><h3>Your site, your rules</h3><p>Built from your drawings or BIM model, with your site's orientation rules.</p></div>
+      <div class="card"><h3>Adapts to each worker</h3><p>Weaker rules come up first and response times tighten as skill grows.</p></div>
+      <div class="card"><h3>A coach on hand</h3><p>Riley, the site coach, answers questions about any rule on the page.</p></div>
+      <div class="card"><h3>Clearance records</h3><p>Reaction times, missed rules and clearance results, ready for your training records.</p></div>
+      <div class="card"><h3>No install</h3><p>Opens from a link on the laptops and phones crews already have.</p></div>
+      <div class="card"><h3>Headset optional</h3><p>The same shift runs in a VR headset browser where one is available.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="feedback">
+  <div class="wrap">
+    <p class="kicker">Early feedback</p>
+    <h2>What early testers told us</h2>
+    <div class="grid2">
+      <div>
+        <div class="stat"><div class="big">5 <small>of 6</small></div><p style="margin:0;max-width:320px">early testers found the live shift more effective than reading the orientation page.</p></div>
+        <p class="fine">Early feedback from a short anonymous survey of 6 construction workers, supervisors and managers, November 2026. A small first sample, not a study.</p>
+      </div>
+      <div style="display:grid;gap:12px">
+        <blockquote>"The chance to see simulated events that reflect the site hazards."</blockquote>
+        <blockquote>"Spotting the hazards yourself."</blockquote>
+      </div>
+    </div>
+    <p class="fine" style="margin-top:28px">Testers also asked for larger text, more ways to move around the site and situations for more types of work. These are in our next iteration.</p>
+  </div>
+</section>
+
+<section id="pricing">
+  <div class="wrap">
+    <p class="kicker">Pricing</p>
+    <h2>Priced per site, not per worker</h2>
+    <p class="sub">An annual subscription for each site. Add crews as they rotate in, without paying per head.</p>
+    <div class="card" style="max-width:640px">
+      <ul class="ticks">
+        <li>Your site built from its drawings, BIM model or a drone scan</li>
+        <li>Your orientation rules set up and approved by your safety lead</li>
+        <li>Rule updates as the project moves through its stages</li>
+        <li>Clearance records for every worker</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="pilot">
+  <div class="wrap">
+    <h2>Pilot ShiftReady on your next site</h2>
+    <p class="sub">We are looking for one partner site to run ShiftReady alongside its current orientation and compare the results.</p>
+    <a class="btn primary" href="mailto:rezaeia2@ualberta.ca?subject=ShiftReady%20pilot%20request">Request a pilot</a>
+    <a class="btn ghost" style="margin-left:8px" href="trainer/">Try the demo first</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div><b style="color:#fff">ShiftReady</b> · Built by a University of Alberta team as a CIV E 789 venture project.</div>
+    <div>The demo site and orientation document are fictional.</div>
+  </div>
+</footer>
+
 </body>
 </html>
